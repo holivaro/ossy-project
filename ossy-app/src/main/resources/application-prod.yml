@@ -1,0 +1,30 @@
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/ossy}
+    username: ${DATABASE_USERNAME:ossy}
+    password: ${DATABASE_PASSWORD:ossy}
+    driver-class-name: org.postgresql.Driver
+  
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+  
+  h2:
+    console:
+      enabled: false
+
+ossy:
+  storage:
+    type: ${STORAGE_TYPE:filesystem}
+    filesystem:
+      base-path: ${STORAGE_BASE_PATH:/var/lib/ossy}
+    s3:
+      bucket-name: ${S3_BUCKET_NAME:ossy-artifacts}
+      region: ${AWS_REGION:us-east-1}
+      endpoint: ${S3_ENDPOINT:}
+
+logging:
+  level:
+    io.ossy: INFO
+    org.springframework: WARN

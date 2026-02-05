@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: ossy
+  
+  datasource:
+    url: jdbc:h2:file:./data/ossy;AUTO_SERVER=TRUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+  
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+server:
+  port: 8080
+
+ossy:
+  storage:
+    type: filesystem
+    filesystem:
+      base-path: ./data/storage
+  
+  security:
+    jwt:
+      secret: ${JWT_SECRET:ossy-secret-key-change-in-production-minimum-256-bits}
+      expiration: 86400000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+logging:
+  level:
+    io.ossy: INFO
+    org.springframework.web: INFO
+    org.hibernate: WARN
