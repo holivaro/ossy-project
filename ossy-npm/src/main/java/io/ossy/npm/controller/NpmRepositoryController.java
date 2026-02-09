@@ -29,20 +29,20 @@ public class NpmRepositoryController {
         
         log.info("GET package metadata for repository: {}, package: {}", repoName, packageName);
         
-        return repositoryService.findByName(repoName)
-            .map(repo -> {
+        return Mono.justOrEmpty(repositoryService.findByName(repoName))
+            .flatMap(repo -> {
                 if (repo.getType() == RepositoryType.NPM_PROXY) {
                     return npmProxyService.getPackageMetadata(repo, packageName);
                 } else if (repo.getType() == RepositoryType.NPM_HOSTED) {
                     return npmHostedService.getPackageMetadata(repo, packageName);
                 } else {
-                    return Mono.<String>error(new IllegalArgumentException("Unsupported repository type"));
+                    return Mono.error(new IllegalArgumentException("Unsupported repository type"));
                 }
             })
-            .orElse(Mono.error(new RuntimeException("Repository not found: " + repoName)))
             .map(metadata -> ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(metadata))
+            .switchIfEmpty(Mono.error(new RuntimeException("Repository not found: " + repoName)))
             .onErrorResume(e -> {
                 log.error("Error retrieving package metadata", e);
                 return Mono.just(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
@@ -58,20 +58,20 @@ public class NpmRepositoryController {
         log.info("GET tarball for repository: {}, package: {}, tarball: {}", 
             repoName, packageName, tarball);
         
-        return repositoryService.findByName(repoName)
-            .map(repo -> {
+        return Mono.justOrEmpty(repositoryService.findByName(repoName))
+            .flatMap(repo -> {
                 if (repo.getType() == RepositoryType.NPM_PROXY) {
                     return npmProxyService.getPackageTarball(repo, packageName, tarball);
                 } else if (repo.getType() == RepositoryType.NPM_HOSTED) {
                     return npmHostedService.getPackageTarball(repo, packageName, tarball);
                 } else {
-                    return Mono.<byte[]>error(new IllegalArgumentException("Unsupported repository type"));
+                    return Mono.error(new IllegalArgumentException("Unsupported repository type"));
                 }
             })
-            .orElse(Mono.error(new RuntimeException("Repository not found: " + repoName)))
             .map(data -> ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType("application/gzip"))
                 .body(data))
+            .switchIfEmpty(Mono.error(new RuntimeException("Repository not found: " + repoName)))
             .onErrorResume(e -> {
                 log.error("Error retrieving tarball", e);
                 return Mono.just(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
@@ -86,8 +86,8 @@ public class NpmRepositoryController {
         
         log.info("PUT package for repository: {}, package: {}", repoName, packageName);
         
-        return repositoryService.findByName(repoName)
-            .map(repo -> {
+        return Mono.justOrEmpty(repositoryService.findByName(repoName))
+            .flatMap(repo -> {
                 if (repo.getType() == RepositoryType.NPM_HOSTED) {
                     return npmHostedService.publishPackage(repo, packageName, metadata)
                         .then(Mono.just(ResponseEntity.status(HttpStatus.CREATED).<Void>build()));
@@ -95,7 +95,6 @@ public class NpmRepositoryController {
                     return Mono.just(ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).<Void>build());
                 }
             })
-            .orElse(Mono.just(ResponseEntity.notFound().build()))
-            .flatMap(mono -> mono);
+            .switchIfEmpty(Mono.just(ResponseEntity.notFound().build()));
     }
 }
