@@ -1,8 +1,11 @@
 package io.ossy.api.controller;
 
+import io.ossy.api.dto.ArtifactDto;
 import io.ossy.api.dto.CreateRepositoryRequest;
 import io.ossy.api.dto.RepositoryDto;
+import io.ossy.api.mapper.ArtifactMapper;
 import io.ossy.api.mapper.RepositoryMapper;
+import io.ossy.core.service.ArtifactService;
 import io.ossy.core.service.RepositoryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -16,9 +19,11 @@ import reactor.core.publisher.Mono;
 @RequestMapping("/api/repositories")
 @RequiredArgsConstructor
 public class RepositoryController {
-    
+
     private final RepositoryService repositoryService;
     private final RepositoryMapper repositoryMapper;
+    private final ArtifactService artifactService;
+    private final ArtifactMapper artifactMapper;
     
     @GetMapping
     public Flux<RepositoryDto> getAllRepositories() {
@@ -62,6 +67,16 @@ public class RepositoryController {
             .orElse(ResponseEntity.notFound().build()));
     }
     
+    @GetMapping("/{id}/artifacts")
+    public Mono<ResponseEntity<Flux<ArtifactDto>>> getArtifactsByRepository(@PathVariable Long id) {
+        return Mono.fromCallable(() -> repositoryService.findById(id))
+            .map(optionalRepo -> optionalRepo
+                .map(repo -> ResponseEntity.ok(
+                    Flux.fromIterable(artifactService.findByRepository(repo))
+                        .map(artifactMapper::toDto)))
+                .orElse(ResponseEntity.notFound().build()));
+    }
+
     @DeleteMapping("/{id}")
     public Mono<ResponseEntity<Void>> deleteRepository(@PathVariable Long id) {
         return Mono.fromRunnable(() -> repositoryService.delete(id))

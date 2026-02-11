@@ -43,7 +43,7 @@ public class Artifact {
     
     private String contentType;
     
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "artifact_checksums", joinColumns = @JoinColumn(name = "artifact_id"))
     @MapKeyColumn(name = "algorithm")
     @Column(name = "checksum")

@@ -37,7 +37,7 @@ public class Repository {
     @Column(nullable = false)
     private Boolean enabled = true;
     
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "repository_config", joinColumns = @JoinColumn(name = "repository_id"))
     @MapKeyColumn(name = "config_key")
     @Column(name = "config_value")
