@@ -1,13 +1,15 @@
 spring:
   application:
     name: ossy
-  
+  codec:
+    max-in-memory-size: 10MB
+
   datasource:
     url: jdbc:h2:file:./data/ossy;AUTO_SERVER=TRUE
     username: sa
     password:
     driver-class-name: org.h2.Driver
-  
+
   jpa:
     hibernate:
       ddl-auto: update
@@ -15,7 +17,7 @@ spring:
     properties:
       hibernate:
         format_sql: true
-  
+
   h2:
     console:
       enabled: true
@@ -29,7 +31,7 @@ ossy:
     type: filesystem
     filesystem:
       base-path: ./data/storage
-  
+
   security:
     jwt:
       secret: ${JWT_SECRET:ossy-secret-key-change-in-production-minimum-256-bits}
