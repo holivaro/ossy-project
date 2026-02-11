@@ -23,6 +23,11 @@ public class ArtifactService {
     public Optional<Artifact> findByRepositoryAndPath(Repository repository, String path) {
         return artifactRepository.findByRepositoryAndPath(repository, path);
     }
+
+    @Transactional(readOnly = true)
+    public Optional<Artifact> findByRepositoryAndPathWithChecksums(Repository repository, String path) {
+        return artifactRepository.findByRepositoryAndPathWithChecksums(repository, path);
+    }
     
     @Transactional(readOnly = true)
     public List<Artifact> findByRepository(Repository repository) {
